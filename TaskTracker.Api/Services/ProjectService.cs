@@ -34,7 +34,8 @@ public class ProjectService : IProjectService
         var project = new Project
         {
             Name = dto.Name,
-            Description = dto.Description
+            Description = dto.Description,
+            CreatedAt = DateTime.UtcNow
         };
 
         var created = await _repository.AddAsync(project);

@@ -37,7 +37,8 @@ public class CommentService : ICommentService
         var comment = new Comment
         {
             TaskItemId = taskItemId,
-            Text = dto.Text
+            Text = dto.Text,
+            CreatedAt = DateTime.UtcNow
         };
 
         var created = await _repository.AddAsync(comment);
