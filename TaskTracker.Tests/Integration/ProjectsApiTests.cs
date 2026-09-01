@@ -21,6 +21,12 @@ public class ProjectsApiTests : IClassFixture<WebApplicationFactory<Program>>
         {
             builder.ConfigureServices(services =>
             {
+                // EF Core 10's AddDbContext registers its configuration as
+                // IDbContextOptionsConfiguration<T> and stacks multiple calls'
+                // delegates rather than replacing them. Removing only
+                // DbContextOptions<AppDbContext> leaves the app's SqlServer
+                // configuration active alongside this InMemory one, so both
+                // registrations must go or EF sees two providers and throws.
                 services.RemoveAll<DbContextOptions<AppDbContext>>();
                 services.RemoveAll<IDbContextOptionsConfiguration<AppDbContext>>();
                 services.AddDbContext<AppDbContext>(options =>

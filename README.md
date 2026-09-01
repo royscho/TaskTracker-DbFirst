@@ -20,6 +20,11 @@ original repo for the full design rationale.
   original's `TaskItemStatus` enum + `HasConversion<string>()` intent from the raw
   `nvarchar` column. `TaskItemService` does the `string <-> TaskItemStatus`
   conversion by hand instead.
+- The scaffolder also can't reproduce C# property initializers — `Project.CreatedAt`
+  and `Comment.CreatedAt` come back with no default (unlike the original's
+  `= DateTime.UtcNow`), since a plain `datetime2` column carries no such intent.
+  `ProjectService`/`CommentService` set `CreatedAt = DateTime.UtcNow` explicitly at
+  creation time instead of relying on an entity-level default.
 
 ## Running locally
 
@@ -32,8 +37,12 @@ database (`TaskTrackerDbFirst`) so the two apps never share data:
      -p 1433:1433 --name tasktracker-sql -d mcr.microsoft.com/azure-sql-edge
    ```
 2. Build `TaskTrackerDbFirst`'s schema by applying the **original** repo's
-   migrations to it (see that repo's `docs/superpowers/plans/2026-09-01-tasktracker-dbfirst.md`
-   Task 2), then re-scaffold here if the schema ever changes:
+   migrations to it (from a checkout of `TaskTracker` next to this repo):
+   ```bash
+   cd ../TaskTracker && dotnet ef database update --project TaskTracker.Api --startup-project TaskTracker.Api \
+     --connection "Server=localhost,1433;Database=TaskTrackerDbFirst;User Id=sa;Password=YourStrong!Passw0rd;TrustServerCertificate=True;"
+   ```
+   Then re-scaffold here if the schema ever changes:
    ```bash
    dotnet ef dbcontext scaffold \
      "Server=localhost,1433;Database=TaskTrackerDbFirst;User Id=sa;Password=YourStrong!Passw0rd;TrustServerCertificate=True;" \

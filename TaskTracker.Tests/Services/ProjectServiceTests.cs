@@ -49,6 +49,7 @@ public class ProjectServiceTests
 
         Assert.Equal(5, result.Id);
         Assert.Equal("New", result.Name);
+        Assert.NotEqual(default, result.CreatedAt);
         _repoMock.Verify(r => r.AddAsync(It.Is<Project>(p => p.Name == "New")), Times.Once);
     }
 
